@@ -1,0 +1,74 @@
+html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>📡 Painel — Dispositivos Capturados</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial; background: #0d1117; color: #e6edf3; padding: 20px; }
+    h1 { color: #58a6ff; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+            padding: 16px; margin-bottom: 14px; border-left: 5px solid #58a6ff; }
+    .card h3 { margin: 0 0 10px; color: #7ee787; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+    .item { font-size: 13px; background: #0d1117; padding: 8px; border-radius: 6px; }
+    .item b { color: #58a6ff; }
+    .gps { color: #ffa657; }
+    .vazio { text-align: center; color: #666; margin-top: 60px; }
+    .badge { background: #238636; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>📡 Painel de Dispositivos <span class="badge">ao vivo</span></h1>
+  <div id="lista"><div class="vazio">Carregando...</div></div>
+
+  <script>
+    const FIREBASE = 'https://SEUPROJETO-default-rtdb.firebaseio.com'; // ⬅️ sua URL
+
+    async function atualizar() {
+      const res = await fetch(FIREBASE + '/dispositivos.json');
+      const dados = await res.json();
+      const lista = document.getElementById('lista');
+
+      if (!dados) {
+        lista.innerHTML = '<div class="vazio">Nenhum dispositivo capturado ainda...</div>';
+        return;
+      }
+
+      const arr = Object.values(dados).reverse();
+      lista.innerHTML = arr.map(d => `
+        <div class="card">
+          <h3>💻 ${d.plataforma || '?'} — ${d.horarioVisita || ''}</h3>
+          <div class="grid">
+            <div class="item">🌐 <b>IP:</b> ${d.ip || 'n/d'}</div>
+            <div class="item">🏢 <b>Provedor:</b> ${d.provedor || 'n/d'}</div>
+            <div class="item">🏙️ <b>Cidade (IP):</b> ${d.cidadeIP || 'n/d'} / ${d.pais || ''}</div>
+            <div class="item">🖥️ <b>Tela:</b> ${d.tela || 'n/d'}</div>
+            <div class="item">🔋 <b>Bateria:</b> ${d.bateria || 'n/d'} ${d.carregando === 'Sim' ? '⚡' : ''}</div>
+            <div class="item">📶 <b>Conexão:</b> ${d.conexao || 'n/d'}</div>
+            <div class="item">🗣️ <b>Idioma:</b> ${d.idioma || 'n/d'}</div>
+            <div class="item">🕐 <b>Fuso:</b> ${d.fusoHorario || 'n/d'}</div>
+            <div class="item">👆 <b>Touch:</b> ${d.touchscreen || 'n/d'}</div>
+            <div class="item">🔗 <b>Veio de:</b> ${d.paginaOrigem || 'n/d'}</div>
+          </div>
+          ${d.latitude ? `
+          <div class="grid" style="margin-top:8px">
+            <div class="item gps">📍 <b>GPS:</b> ${d.latitude}, ${d.longitude}</div>
+            <div class="item gps">🏠 <b>Rua:</b> ${d.rua || 'n/d'}, nº ${d.numero || '?'}</div>
+            <div class="item gps">🏘️ <b>Bairro:</b> ${d.bairro || 'n/d'}</div>
+            <div class="item gps">📮 <b>CEP:</b> ${d.cep || 'n/d'}</div>
+            <div class="item"><a style="color:#7ee787" target="_blank"
+              href="https://www.google.com/maps?q=${d.latitude},${d.longitude}">
+              🗺️ Abrir no Google Maps</a></div>
+          </div>` : ''}
+          <div class="item" style="margin-top:8px; opacity:.6">🧭 ${d.userAgent || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    atualizar();
+    setInterval(atualizar, 5000);
+  </script>
+</body>
+</html>
