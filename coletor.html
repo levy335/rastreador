@@ -30,12 +30,12 @@ document.getElementById("btn").onclick = () => {
       lat: pos.coords.latitude,
       lon: pos.coords.longitude
     }).then(() => {
-      document.getElementById("status").innerText = "✅ Enviado!";
+      document.getElementById("status").innerText = "✅ ENVIADO!";
     }).catch((erro) => {
-      document.getElementById("status").innerText = "❌ Erro: " + erro;
+      document.getElementById("status").innerText = "❌ ERRO: " + erro.message;
     });
   }, (erro) => {
-    document.getElementById("status").innerText = "❌ Você negou!";
+    document.getElementById("status").innerText = "❌ VOCÊ NEGOU!";
   });
 };
 </script>
